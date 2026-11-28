@@ -42,13 +42,20 @@ Leads without an email, phone or LinkedIn are dropped unless you pass
 
 ## Connect to Bloom
 
-### Option A: Zapier (works with any Bloom plan that has the Zapier app)
+### Option A: Zapier / Make / n8n in front of Bloom
 
-1. In Zapier, create a Zap with trigger **Webhooks by Zapier → Catch Hook** and copy its URL.
-2. Add the action **Bloom → Create Contact** (or Create Lead) and map the
-   fields: `Email`, `First Name`, `Last Name`, `Phone`, `Company`, `Job Title`, `Tags`...
+Zapier's Bloom app (bloom.io) only offers triggers, not a "Create Contact"
+action, so Zapier alone cannot write leads into Bloom. A catch hook is still
+useful for sending leads somewhere Bloom reads from (a Google Sheet, a lead
+form, another CRM it syncs with):
+
+1. Create a Zap with trigger **Webhooks by Zapier → Catch Hook** and copy its URL.
+2. Add the action that feeds your Bloom setup and map the fields
+   (`Email`, `First Name`, `Last Name`, `Phone`, `Company`, `Job Title`, `Tags`...).
 3. Put the hook URL in `.env` as `BLOOM_WEBHOOK_URL` and run with `--push`.
    Keep `BLOOM_BATCH=false` so each lead triggers its own Zap run.
+
+If you only need contacts in Bloom, the CSV import above is the most direct route.
 
 ### Option B: Bloom's own webhook or API
 
