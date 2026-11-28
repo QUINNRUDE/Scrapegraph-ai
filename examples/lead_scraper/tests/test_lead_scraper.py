@@ -148,3 +148,9 @@ def test_http_api(monkeypatch):
     bad = client.post("/leads/scrape", json={}, headers={"Authorization": "Bearer tok"})
     assert bad.status_code == 422
     server.app.dependency_overrides.clear()
+
+
+def test_notes_keep_extra_details():
+    lead = Lead(email="a@b.co", notes="Roofing firm", title="Owner", website="acme.co")
+    rows = list(csv.DictReader(io.StringIO(to_csv([lead]))))
+    assert rows[0]["Notes"] == "Roofing firm | Title: Owner | Website: acme.co"

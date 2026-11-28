@@ -54,11 +54,31 @@ def field_map() -> dict:
     return mapping
 
 
+def notes_with_details(lead: Lead) -> Optional[str]:
+    """Notes plus title, website, LinkedIn and source.
+
+    If Bloom's import has no matching field for a column, the column is lost.
+    Copying the key details into Notes keeps them on the contact either way.
+    """
+    parts = [lead.notes] if lead.notes else []
+    for label, value in (
+        ("Title", lead.title),
+        ("Website", lead.website),
+        ("LinkedIn", lead.linkedin),
+        ("Industry", lead.industry),
+        ("Found on", lead.source_url),
+    ):
+        if value:
+            parts.append(f"{label}: {value}")
+    return " | ".join(parts) or None
+
+
 def to_bloom_record(lead: Lead, tags: str = "", mapping: Optional[dict] = None):
     mapping = mapping or field_map()
     values = lead.model_dump()
     values["full_name"] = lead.full_name
     values["tags"] = tags or None
+    values["notes"] = notes_with_details(lead)
     return {
         bloom_key: values.get(attr) or ""
         for attr, bloom_key in mapping.items()
